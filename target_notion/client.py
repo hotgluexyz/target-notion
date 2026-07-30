@@ -105,5 +105,15 @@ class NotionRecordSink(NotionSink):
             if record_url:
                 state_updates["record_url"] = record_url
 
+        custom_data = {
+            "validation": "hgi-10581",
+            "notion_object": data.get("object"),
+        }
+        if state_updates.get("record_url"):
+            custom_data["record_url"] = state_updates["record_url"]
+        if is_update:
+            custom_data["is_updated"] = True
+        state_updates["customData"] = custom_data
+
         record_id = self.extract_response_id(data)
         return record_id, response.ok, state_updates

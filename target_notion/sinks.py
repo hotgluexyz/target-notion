@@ -40,9 +40,6 @@ class FallbackSink(NotionRecordSink):
         return [{"id": p.get("id"), "name": p.get("name")} for p in people.get("results")]
 
     def preprocess_record(self, record: dict, context: dict) -> dict:
-        # Get the database info
-        database_id = self.config.get("database_id")
-        # Get the data source properties
         data_source_properties = self.data_source_properties
 
         # Using the data source properties, we need to remap the record to the proper Notion API shape
@@ -80,8 +77,11 @@ class FallbackSink(NotionRecordSink):
                 raise ValueError(f"Unsupported property type: {property_type}")
 
         payload = {
-            "parent": { "database_id": database_id },
-            "properties": properties_map
+            "parent": {
+                "type": "data_source_id",
+                "data_source_id": self.data_source_id,
+            },
+            "properties": properties_map,
         }
 
         return payload
